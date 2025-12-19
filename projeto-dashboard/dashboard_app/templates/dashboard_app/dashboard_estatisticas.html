@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+<div class="dashboard-wrapper">
+    
+    <div class="dashboard-header">
+        <div class="header-content">
+            <span class="top-label">RELATÓRIO INDIVIDUAL</span>
+            <h1>{{ aluno.nome|upper }}</h1>
+            <div class="header-line"></div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-icon"><i class="bi bi-person-vcard"></i></div>
+                <div class="stat-info">
+                    <span class="label">MATRÍCULA</span>
+                    <strong class="value">{{ aluno.matricula }}</strong>
+                </div>
+            </div>
+            
+            <div class="stat-box">
+                <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+                <div class="stat-info">
+                    <span class="label">STATUS</span>
+                    <strong class="value">ATIVO</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if erro %}
+        <div class="error-container">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ erro }}</span>
+        </div>
+    {% else %}
+
+    <div class="charts-masonry">
+        
+        <div class="analysis-card clickable" onclick="openModal('chartAno')">
+            <div class="card-header">
+                <i class="bi bi-calendar-range"></i>
+                <h2>EVOLUÇÃO ANUAL</h2>
+            </div>
+            <div class="card-body">
+                {% if grafico_ano %}
+                    <img src="data:image/png;base64,{{ grafico_ano }}" id="chartAno" class="chart-img">
+                {% else %}
+                    <div class="empty-state">SEM DADOS ANUAIS</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="analysis-card clickable" onclick="openModal('chartDisc')">
+            <div class="card-header">
+                <i class="bi bi-journal-bookmark"></i>
+                <h2>TOP DISCIPLINAS</h2>
+            </div>
+            <div class="card-body">
+                {% if grafico_disc %}
+                    <img src="data:image/png;base64,{{ grafico_disc }}" id="chartDisc" class="chart-img">
+                {% else %}
+                    <div class="empty-state">SEM DADOS DE DISCIPLINAS</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="analysis-card clickable" onclick="openModal('chartBim')">
+            <div class="card-header">
+                <i class="bi bi-bar-chart-steps"></i>
+                <h2>ÚLTIMO ANO (BIMESTRES)</h2>
+            </div>
+            <div class="card-body">
+                {% if grafico_bimestre %}
+                    <img src="data:image/png;base64,{{ grafico_bimestre }}" id="chartBim" class="chart-img">
+                {% else %}
+                    <div class="empty-state">SEM DADOS BIMESTRAIS</div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+    {% endif %}
+
+    <div class="footer-actions">
+        <a href="{% url 'dashboard_app:consulta_boletim' %}" class="btn-premium">
+            <i class="bi bi-arrow-left"></i> VOLTAR AO BOLETIM
+        </a>
+    </div>
+</div>
+
+<div id="chartModal" class="premium-modal">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <div class="modal-wrapper">
+        <h2 id="modalTitle"></h2>
+        <img class="modal-img" id="modalImage">
+    </div>
+</div>
+
+<style>
+/* ================= CONFIGURAÇÃO VISUAL (DARK/NEON) ================= */
+:root {
+    --bg-main: #0a0a0c;
+    --bg-card: #15151a;
+    --accent: #ff2d95;
+    --accent-glow: rgba(255, 45, 149, 0.4);
+    --text-primary: #ffffff;
+    --text-secondary: #a0a0b8;
+    --border-color: rgba(255, 45, 149, 0.2);
+}
+
+body { background-color: var(--bg-main) !important; }
+
+.dashboard-wrapper {
+    background-color: var(--bg-main);
+    padding: 40px;
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    color: var(--text-primary);
+}
+
+/* ================= HEADER ================= */
+.dashboard-header { text-align: center; margin-bottom: 50px; }
+.top-label { color: var(--accent); letter-spacing: 3px; font-size: 0.8rem; font-weight: 700; }
+.dashboard-header h1 {
+    font-size: 2.5rem; font-weight: 900; margin: 10px 0;
+    color: var(--text-primary); text-transform: uppercase;
+}
+.header-line { width: 60px; height: 4px; background: var(--accent); margin: 0 auto; border-radius: 2px; }
+
+/* ================= INFO STATS ================= */
+.stats-container { display: flex; justify-content: center; gap: 30px; margin-top: 40px; }
+.stat-box {
+    background: var(--bg-card); border: 1px solid var(--border-color);
+    padding: 20px 40px; border-radius: 15px;
+    display: flex; align-items: center; gap: 20px; transition: 0.3s;
+}
+.stat-box:hover { border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
+.stat-icon { font-size: 2rem; color: var(--accent); }
+.stat-info .label { display: block; color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; }
+.stat-info .value { font-size: 1.5rem; font-weight: 800; color: var(--text-primary); }
+
+/* ================= GRID DE GRÁFICOS (LÓGICA DE CENTRALIZAÇÃO) ================= */
+.charts-masonry {
+    display: grid;
+    /* Define 2 colunas fixas */
+    grid-template-columns: 1fr 1fr; 
+    gap: 25px;
+    margin-top: 30px;
+}
+
+/* TRUQUE CSS: Se houver 3 itens, o último (3º) ocupa as 2 colunas */
+.charts-masonry > .analysis-card:last-child:nth-child(odd) {
+    grid-column: span 2;
+    width: 60%; /* Define largura de 60% para não ficar esticado demais */
+    margin: 0 auto; /* Centraliza horizontalmente */
+}
+
+.analysis-card {
+    background: var(--bg-card);
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+    transition: all 0.4s;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+}
+.analysis-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 15px 40px rgba(0,0,0,0.5); }
+
+.card-header {
+    padding: 20px 25px; background: rgba(255, 255, 255, 0.02);
+    display: flex; align-items: center; gap: 15px; border-bottom: 1px solid var(--border-color);
+}
+.card-header i { color: var(--accent); font-size: 1.2rem; }
+.card-header h2 { font-size: 1rem; font-weight: 700; margin: 0; color: var(--text-primary); }
+
+.card-body { padding: 20px; text-align: center; flex-grow: 1; display: flex; align-items: center; justify-content: center; }
+.chart-img { width: 100%; border-radius: 10px; filter: brightness(0.9) contrast(1.1); transition: 0.3s; }
+.chart-img:hover { filter: brightness(1.1); }
+.empty-state { padding: 40px; color: var(--text-secondary); }
+
+/* ================= BOTÃO VOLTAR ================= */
+.footer-actions { margin-top: 60px; text-align: center; }
+.btn-premium {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: transparent; border: 2px solid var(--accent);
+    color: var(--accent) !important; padding: 15px 40px;
+    border-radius: 50px; font-weight: 700; text-decoration: none; transition: 0.3s;
+}
+.btn-premium:hover { background: var(--accent); color: white !important; box-shadow: 0 0 30px var(--accent-glow); }
+
+/* ================= MODAL ================= */
+.premium-modal {
+    display: none; position: fixed; z-index: 9999; left: 0; top: 0;
+    width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(10px);
+}
+.modal-wrapper { max-width: 1000px; margin: 5% auto; text-align: center; position: relative; }
+.modal-wrapper h2 { color: var(--accent); margin-bottom: 20px; }
+.modal-img { width: 90%; border: 2px solid var(--accent); border-radius: 15px; box-shadow: 0 0 50px var(--accent-glow); }
+.modal-close { position: absolute; top: -40px; right: 5%; color: white; font-size: 40px; cursor: pointer; }
+
+/* RESPONSIVIDADE */
+@media (max-width: 768px) {
+    .charts-masonry { grid-template-columns: 1fr; } /* Em celular, vira 1 coluna */
+    .charts-masonry > .analysis-card:last-child:nth-child(odd) {
+        grid-column: span 1; /* Remove o span em celular */
+        width: 100%;
+    }
+    .stats-container { flex-direction: column; align-items: center; }
+}
+</style>
+
+<script>
+    function openModal(imgId){
+        const modal = document.getElementById('chartModal');
+        const modalImg = document.getElementById('modalImage');
+        const modalTitle = document.getElementById('modalTitle');
+        const img = document.getElementById(imgId);
+        if(img){
+            modal.style.display = "block";
+            modalImg.src = img.src;
+            modalTitle.innerText = img.closest('.analysis-card').querySelector('h2').innerText;
+            document.body.style.overflow = 'hidden';
+        }
+    }
+    function closeModal(){
+        document.getElementById('chartModal').style.display = "none";
+        document.body.style.overflow = 'auto';
+    }
+    window.onclick = function(event) { if (event.target == document.getElementById('chartModal')) closeModal(); }
+    document.addEventListener('keydown', function(event){ if(event.key === "Escape") closeModal(); });
+</script>
+
+{% endblock %}

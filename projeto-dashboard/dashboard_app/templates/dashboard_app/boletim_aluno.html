@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de Boletim - Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        /* ================= VARIÁVEIS ================= */
+        :root {
+            --bg: #1b1a27;
+            --bg-card: #2c2b3b;
+            --text: #f5f5f8;
+            --text-muted: #a0a0b8; /* ALTERADO: Tom de cinza claro */
+            --primary: #ff6fcf;
+            --secondary: #ff8fc0;
+            --table-row: #35334d;
+            --border: rgba(255, 111, 207, 0.3);
+            --success: #0b643d;
+            --danger: #80050f;
+            --shadow: rgba(0,0,0,0.2);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* ================= CARDS ================= */
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            color: var(--text);
+            box-shadow: 0 6px 20px var(--shadow);
+            transition: transform .3s, box-shadow .3s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px var(--shadow);
+        }
+
+        h1, h2, h3 {
+            font-weight: 700;
+            color: var(--text);
+            text-shadow: none;
+        }
+
+        /* ================= FORM ================= */
+        .form-control {
+            background: #2a2937;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: border .3s, box-shadow .3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 6px var(--primary);
+            outline: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 14px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            color: #fff;
+            transition: transform .2s, box-shadow .2s, background-position .5s;
+            background-size: 200% 200%;
+            background-position: 0% 50%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 6px var(--primary), 0 0 8px var(--secondary);
+            background-position: 100% 50%;
+            color: #fff;
+        }
+
+        /* ================= TABELA ================= */
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .table thead th {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff !important;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table tbody tr {
+            background: var(--table-row);
+            transition: background .3s, transform .3s;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(255, 111, 207, 0.05);
+            transform: scale(1.005);
+        }
+
+        .table-bordered td, .table-bordered th {
+            border: 1px solid var(--border);
+        }
+
+        /* ================= STATUS ================= */
+        .status {
+            font-weight: 700;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: .85rem;
+            display: inline-block;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+        }
+
+        .status-aprovado {
+            background: rgba(96, 248, 182, 0.2);
+            color: #00501d;
+        }
+
+        .status-reprovado {
+            background: rgba(255, 118, 129, 0.2);
+            color: #9e051c;
+        }
+
+        /* Aplica a cor cinza aos textos com a classe text-muted */
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        @media (max-width: 576px) {
+            h1 { font-size: 1.7rem; }
+            h2 { font-size: 1.25rem; }
+            h3 { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container my-5">
+
+    <div class="card mb-5 text-center p-5">
+        <h1 class="fw-bold mb-2">Portal do Aluno</h1>
+        <p class="text-muted fs-6">Consulte suas notas e faltas de forma simples e organizada</p>
+    </div>
+
+    <div class="card mb-5 p-4">
+        <form method="POST" action="{% url 'dashboard_app:consulta_boletim' %}" class="row g-3 align-items-center">
+            {% csrf_token %}
+            <div class="col-md-4">
+                <label class="fw-semibold">Digite sua Matrícula:</label>
+            </div>
+            <div class="col-md">
+                <input type="text" name="matricula" class="form-control form-control-lg"
+                       placeholder="Ex: 2024001" required>
+            </div>
+            <div class="col-md-auto">
+                <button class="btn btn-primary btn-lg w-100">Consultar</button>
+            </div>
+        </form>
+    </div>
+
+    {% if aluno %}
+    <div class="card p-4">
+
+        <div class="border-bottom pb-3 mb-4 d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h2 class="h4 fw-bold mb-0">{{ aluno.nome }}</h2>
+                <p class="text-muted mb-0">Matrícula: {{ aluno.matricula }}</p>
+            </div>
+            <div class="mt-2 mt-md-0">
+                <a href="{% url 'dashboard_app:estatisticas_aluno' aluno.matricula %}" 
+                   class="btn btn-primary">
+                    <i class="bi bi-graph-up-arrow me-2"></i>Ver Estatísticas
+                </a>
+            </div>
+        </div>
+
+        {% for ano, boletins_do_ano in boletins_por_ano.items %}
+        <div class="mb-5">
+            <h3 class="h5 fw-bold mb-3">Ano Letivo: {{ ano }}</h3>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle text-center">
+                    <thead>
+                        <tr>
+                            <th class="text-start">Disciplina</th>
+                            <th>B1</th>
+                            <th>B2</th>
+                            <th>B3</th>
+                            <th>B4</th>
+                            <th>Média</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in boletins_do_ano %}
+                        <tr>
+                            <td class="text-start">{{ b.disciplina.descricao }}</td>
+                            <td>{{ b.bimestre1|default:"-" }}</td>
+                            <td>{{ b.bimestre2|default:"-" }}</td>
+                            <td>{{ b.bimestre3|default:"-" }}</td>
+                            <td>{{ b.bimestre4|default:"-" }}</td>
+                            <td class="fw-bold">{{ b.final }}</td>
+                            <td>
+                                {% if b.final >= 6 %}
+                                    <span class="status status-aprovado">Aprovado</span>
+                                {% else %}
+                                    <span class="status status-reprovado">Reprovado</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+</body>
+</html>

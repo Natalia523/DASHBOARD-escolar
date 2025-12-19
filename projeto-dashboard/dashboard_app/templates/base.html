@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema Escolar{% endblock %}</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        /* ================= BASE ================= */
+        body {
+            background: linear-gradient(180deg, #ffe0ec, #ffd1e3);
+            color: #000;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* ================= NAVBAR ================= */
+        .navbar {
+            background: linear-gradient(135deg, #ff5f9e, #ff8fb8);
+            margin-bottom: 2rem;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+        }
+
+        .navbar-brand,
+        .navbar-brand i {
+            color: #000 !important;
+        }
+
+        /* ================= LINKS ================= */
+        .nav-link {
+            color: #000 !important;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            transition: all .35s ease;
+        }
+
+        /* HOVER → INVERTE CORES */
+        .nav-link:hover {
+            background: #000;
+            color: #ff8fb8 !important;
+            transform: translateY(-2px);
+        }
+
+        .nav-link:hover i {
+            color: #ff8fb8;
+        }
+
+        /* CLIQUE */
+        .nav-link:active {
+            transform: scale(0.95);
+            opacity: 0.85;
+        }
+
+        /* ÍCONES */
+        .nav-link i {
+            font-size: 1.1rem;
+            transition: transform .35s ease, color .35s ease;
+        }
+
+        .nav-link:hover i {
+            transform: rotate(-8deg) scale(1.1);
+        }
+
+        /* ================= CONTAINER ================= */
+        .container {
+            animation: fadeUp .6s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ================= ALERTAS ================= */
+        .alert {
+            border-radius: 14px;
+            border: none;
+        }
+
+        /* ================= BOTÕES ================= */
+        button,
+        .btn {
+            transition: all .25s ease;
+        }
+
+        button:active,
+        .btn:active {
+            transform: scale(0.96);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'dashboard_app:dashboard_view' %}">
+                <i class="bi bi-graph-up-arrow"></i> EDU-DASHBOARD
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+
+                    <!-- INÍCIO -->
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'dashboard_app:dashboard_view' %}">
+                            <i class="bi bi-house-heart-fill"></i>
+                            Início
+                        </a>
+                    </li>
+
+                    <!-- PORTAL DO ALUNO -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dashboard_app:consulta_boletim' %}">
+                            <i class="bi bi-person-vcard-fill"></i>
+                            Portal do Aluno
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTEÚDO -->
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

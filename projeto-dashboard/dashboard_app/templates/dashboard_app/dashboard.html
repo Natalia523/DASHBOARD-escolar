@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard Acadêmico{% endblock %}
+
+{% block content %}
+
+<style>
+/* ================== VARIÁVEIS (Apenas Dark) ================== */
+:root {
+    --bg: #0e0e14;
+    --card: #16161f;
+    --border: #262633;
+    --primary: #e84a8a;
+    --text: #f2f2f4;
+    --muted: #b3b3c3;
+    --radius: 18px;
+    --transition: all .35s ease;
+}
+
+/* ================== BASE ================== */
+body {
+    background: var(--bg);
+    color: var(--text);
+    transition: var(--transition);
+}
+
+/* ================== HEADER ================== */
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.dashboard-header h1 {
+    font-weight: 800;
+}
+
+.dashboard-header p {
+    color: var(--muted);
+}
+
+/* ================== CARD ================== */
+.card-dashboard {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: var(--transition);
+}
+
+.card-dashboard:hover {
+    transform: translateY(-6px);
+    border-color: var(--primary);
+    box-shadow: 0 14px 40px rgba(0,0,0,.35);
+}
+
+/* ================== ÍCONE ================== */
+.course-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: rgba(232,74,138,.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+    font-size: 1.7rem;
+    margin-bottom: 1.2rem;
+}
+
+/* ================== TEXTO ================== */
+.card-dashboard h5 {
+    font-weight: 600;
+    margin-bottom: .6rem;
+}
+
+.card-dashboard p {
+    color: var(--muted);
+    font-size: .95rem;
+    flex-grow: 1;
+}
+
+/* ================== BOTÃO CARD ================== */
+.btn-dashboard {
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    padding: 10px;
+    border-radius: 14px;
+    text-align: center;
+    font-weight: 500;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.btn-dashboard:hover {
+    background: var(--primary);
+    color: #fff;
+}
+</style>
+
+<div class="container py-4">
+    <div class="dashboard-header">
+        <h1>Dashboard Acadêmico</h1>
+        <p>Visão geral dos seus cursos e turmas</p>
+    </div>
+
+    <div class="row g-4">
+        {% for curso in cursos %}
+        <div class="col-12 col-md-6 col-lg-3">
+            <div class="card-dashboard">
+
+                <div class="course-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+
+                <h5>{{ curso.descricao }}</h5>
+                <p>Gerencie turmas, alunos e dados acadêmicos deste curso.</p>
+
+                <a href="{% url 'dashboard_app:turmas_por_curso' curso.id %}" class="btn-dashboard mt-auto">
+                    Acessar curso
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

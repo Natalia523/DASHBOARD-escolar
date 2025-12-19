@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block title %}Estatísticas de {{ aluno.nome }}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+<div class="dashboard-wrapper">
+    
+    <div class="dashboard-header">
+        <div class="header-content">
+            <span class="top-label">RELATÓRIO INDIVIDUAL</span>
+            <h1>{{ aluno.nome|upper }}</h1>
+            <div class="header-line"></div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-icon"><i class="bi bi-person-vcard"></i></div>
+                <div class="stat-info">
+                    <span class="label">MATRÍCULA</span>
+                    <strong class="value">{{ aluno.matricula }}</strong>
+                </div>
+            </div>
+            
+            <div class="stat-box">
+                <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+                <div class="stat-info">
+                    <span class="label">STATUS</span>
+                    <strong class="value">ATIVO</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if erro %}
+        <div class="error-container">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ erro }}</span>
+        </div>
+    {% else %}
+
+    <div class="charts-masonry">
+        
+        <div class="analysis-card clickable" onclick="openModal('chartAno')">
+            <div class="card-header">
+                <i class="bi bi-calendar-range"></i>
+                <h2>EVOLUÇÃO ANUAL</h2>
+            </div>
+            <div class="card-body">
+                {% if grafico_ano %}
+                    <img src="data:image/png;base64,{{ grafico_ano }}" id="chartAno" class="chart-img">
+                {% else %}
+                    <div class="empty-state">SEM DADOS ANUAIS</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="analysis-card clickable" onclick="openModal('chartDisc')">
+            <div class="card-header">
+                <i class="bi bi-journal-bookmark"></i>
+                <h2>TOP DISCIPLINAS</h2>
+            </div>
+            <div class="card-body">
+                {% if grafico_disc %}
+                    <img src="data:image/png;base64,{{ grafico_disc }}" id="chartDisc" class="chart-img">
+                {% else %}
+                    <div class="empty-state">SEM DADOS DE DISCIPLINAS</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="analysis-card clickable" onclick="openModal('chartBim')">
+            <div class="card-header">
+                <i class="bi bi-bar-chart-steps"></i>
+                <h2>ÚLTIMO ANO (BIMESTRES)</h2>
+            </div>
+            <div class="card-body">
+                {% if grafico_bimestre %}
+                    <img src="data:image/png;base64,{{ grafico_bimestre }}" id="chartBim" class="chart-img">
+                {% else %}
+                    <div class="empty-state">SEM DADOS BIMESTRAIS</div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+    {% endif %}
+
+    <div class="footer-actions">
+        <a href="{% url 'dashboard_app:consulta_boletim' %}" class="btn-premium">
+            <i class="bi bi-arrow-left"></i> VOLTAR AO BOLETIM
+        </a>
+    </div>
+</div>
+
+<div id="chartModal" class="premium-modal">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <div class="modal-wrapper">
+        <h2 id="modalTitle"></h2>
+        <img class="modal-img" id="modalImage">
+    </div>
+</div>
+
+<style>
+/* ================= ESTILO DARK / NEON ================= */
+:root {
+    --bg-main: #0a0a0c;
+    --bg-card: #15151a;
+    --accent: #ff2d95;
+    --accent-glow: rgba(255, 45, 149, 0.4);
+    --text-primary: #ffffff;
+    --text-secondary: #a0a0b8;
+    --border-color: rgba(255, 45, 149, 0.2);
+}
+
+body { background-color: var(--bg-main) !important; }
+
+.dashboard-wrapper {
+    background-color: var(--bg-main);
+    padding: 40px;
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    color: var(--text-primary);
+}
+
+/* Header */
+.dashboard-header { text-align: center; margin-bottom: 50px; }
+.top-label { color: var(--accent); letter-spacing: 3px; font-size: 0.8rem; font-weight: 700; }
+.dashboard-header h1 { font-size: 2.5rem; font-weight: 900; margin: 10px 0; color: var(--text-primary); }
+.header-line { width: 60px; height: 4px; background: var(--accent); margin: 0 auto; border-radius: 2px; }
+
+/* Stats */
+.stats-container { display: flex; justify-content: center; gap: 30px; margin-top: 40px; }
+.stat-box {
+    background: var(--bg-card); border: 1px solid var(--border-color);
+    padding: 15px 30px; border-radius: 15px; display: flex; align-items: center; gap: 15px;
+}
+.stat-icon { font-size: 1.8rem; color: var(--accent); }
+.stat-info .label { display: block; color: var(--text-secondary); font-size: 0.7rem; font-weight: 600; }
+.stat-info .value { font-size: 1.2rem; font-weight: 800; color: var(--text-primary); }
+
+/* Grid de Gráficos (3 Colunas se couber, ou ajusta) */
+.charts-masonry {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 25px; margin-top: 30px;
+}
+
+.analysis-card {
+    background: var(--bg-card); border-radius: 20px;
+    border: 1px solid var(--border-color); overflow: hidden;
+    transition: all 0.4s; display: flex; flex-direction: column;
+}
+.analysis-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 15px 40px rgba(0,0,0,0.5); }
+
+.card-header {
+    padding: 15px 25px; background: rgba(255, 255, 255, 0.02);
+    display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-color);
+}
+.card-header i { color: var(--accent); }
+.card-header h2 { font-size: 0.9rem; font-weight: 700; margin: 0; color: var(--text-primary); letter-spacing: 1px; }
+
+.card-body { padding: 20px; text-align: center; }
+.chart-img { width: 100%; border-radius: 10px; cursor: pointer; transition: 0.3s; }
+.chart-img:hover { filter: brightness(1.2); }
+.empty-state { padding: 30px; color: var(--text-secondary); font-size: 0.8rem; }
+
+/* Botão Voltar */
+.footer-actions { margin-top: 50px; text-align: center; }
+.btn-premium {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: transparent; border: 2px solid var(--accent);
+    color: var(--accent) !important; padding: 12px 35px;
+    border-radius: 50px; font-weight: 700; text-decoration: none; transition: 0.3s;
+}
+.btn-premium:hover { background: var(--accent); color: white !important; box-shadow: 0 0 20px var(--accent-glow); }
+
+/* Modal */
+.premium-modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); backdrop-filter: blur(5px); }
+.modal-wrapper { max-width: 900px; margin: 5% auto; text-align: center; position: relative; }
+.modal-wrapper h2 { color: var(--accent); margin-bottom: 15px; }
+.modal-img { width: 100%; border: 2px solid var(--accent); border-radius: 10px; }
+.modal-close { position: absolute; top: -30px; right: 0; color: white; font-size: 30px; cursor: pointer; }
+
+@media (max-width: 768px) {
+    .charts-masonry { grid-template-columns: 1fr; }
+    .stats-container { flex-direction: column; }
+}
+</style>
+
+<script>
+    function openModal(imgId){
+        const modal = document.getElementById('chartModal');
+        const modalImg = document.getElementById('modalImage');
+        const modalTitle = document.getElementById('modalTitle');
+        const img = document.getElementById(imgId);
+        if(img){
+            modal.style.display = "block";
+            modalImg.src = img.src;
+            modalTitle.innerText = img.closest('.analysis-card').querySelector('h2').innerText;
+            document.body.style.overflow = 'hidden';
+        }
+    }
+    function closeModal(){
+        document.getElementById('chartModal').style.display = "none";
+        document.body.style.overflow = 'auto';
+    }
+    window.onclick = function(event) { if (event.target == document.getElementById('chartModal')) closeModal(); }
+    document.addEventListener('keydown', function(event){ if(event.key === "Escape") closeModal(); });
+</script>
+{% endblock %}

@@ -1,0 +1,18 @@
+# Arquivo .gitignore
+
+# Ignorar arquivos compilados do Python (lixo)
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ignorar a pasta do Ambiente Virtual (MUITO IMPORTANTE - é pesada)
+venv/
+env/
+.env
+
+# Ignorar o Banco de Dados local (Segurança)
+db.sqlite3
+db.sqlite3-journal
+
+# Ignorar uploads de mídia (Opcional, mas recomendado)
+media/

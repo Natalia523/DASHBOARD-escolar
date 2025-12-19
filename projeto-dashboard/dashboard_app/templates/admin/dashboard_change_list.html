@@ -1,0 +1,38 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+    {{ block.super }}
+
+    {# BOTÃO 1: IMPORTAR NOTAS (VERDE) #}
+    <li>
+        <a href="{% url 'dashboard_app:importar_mapa' %}" class="addlink" style="background-color: #198754 !important; color: white; font-weight: bold;">
+            <i class="bi bi-file-earmark-excel"></i> Importar Mapa de Notas
+        </a>
+    </li>
+
+    {# BOTÃO 2: ANÁLISES AVANÇADAS (AZUL) #}
+    <li>
+        <a href="{% url 'dashboard_app:dashboard_view' %}" class="historylink" style="background-color: #417690 !important; color: white; font-weight: bold;">
+            📊 Análises Avançadas
+        </a>
+    </li>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    /* Estilo para os botões se destacarem e efeito de hover */
+    .object-tools li a.addlink:hover {
+        background-color: #157347 !important;
+    }
+    .object-tools li a.historylink:hover {
+        background-color: #264b5d !important;
+    }
+    
+    /* Ajuste para ícones se estiver usando Bootstrap Icons */
+    .object-tools li a i {
+        margin-right: 5px;
+        vertical-align: middle;
+    }
+</style>
+{% endblock %}

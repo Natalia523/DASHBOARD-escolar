@@ -1,0 +1,14 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Open dashboard_estatisticas.html",
+            "file": "/home/ana-luisa/Downloads/DASHBOARD-20251217T224145Z-3-001/DASHBOARD/projeto-dashboard/dashboard_app/templates/dashboard_app/dashboard_estatisticas.html"
+        }
+    ]
+}
